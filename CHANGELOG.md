@@ -27,6 +27,7 @@ Cordis 依赖 `^4.0.1` 由安装树里的 4.2.0 满足；4 个插件行在 3.0 �
 - `package.json`：从 `dsh.client.inject` 移除 `@deepseek-ai/dsh-client-runtime`——3.0 里不存在该包，`client.js` 也从未 `require` 它（只 `require` react / react-dom，声明 `inject: ["slots","locale"]`）。
 - 新增 `docs/compat-0.3.0.md`：3.0 适配报告（实测数据、改动明细、自检方法）。
 - **修复分组徽标误报「没对上」**（`client.js` 的 `PatchGroups`）：原来只要分组不是「全部已应用」，徽标就回落到 `unmatched`，于是版本软跳过（skipped）的分组被画成红色「没对上」。现在按序回落到 `pending → unmatched → applied → skipped`：真锚点丢失（strictFiles）才红，全跳过显示灰色「跳过」，部分已应用显示绿色「已应用」。
+- **新增 `lib/extra-anchors-0.3.0.js`，补齐 11 条 3.0 漂移锚点**（`#12 #13 #14 #18 #35 #54 #55 #60 #62 #72 #74`），并在 `core.js` 接入。实测 `skipped` 从 15 降到 5（剩余 `#40 #80 #86 #87 #88` 是回滚/兼容型，干净安装无旧产物可回滚），`applied` 从 45 升到 56，`0 pending`。顺带修掉一个**被软结算掩盖、此前没发现的**假阳性：`#12` 的 `ASK_SENTENCE` 在 3.0 被整句重写，`filePatchSettled` 却因「锚点不在 = 已完成」把它标成 `applied`。
 
 ### 行为变化
 

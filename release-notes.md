@@ -7,6 +7,7 @@
 - **元数据清理**：`package.json` 版本 1.4.4 → 1.5.0；`dsh.client.inject` 移除 3.0 里不存在的 `@deepseek-ai/dsh-client-runtime`（`client.js` 从未引用它）。
 - 新增 `docs/compat-0.3.0.md` 适配报告。
 - **修复分组徽标误报「没对上」**（`client.js`）：原来分组只要不是「全部已应用」就回落到 `unmatched`（红色「没对上」），把版本软跳过（skipped）也画成失败。现在按 `pending → unmatched → applied → skipped` 回落：真锚点丢失才红，全跳过灰「跳过」，部分已应用绿「已应用」。补丁内核、提示词注入、演练台、cwd 兼容层均未改动。
+- **新增 `lib/extra-anchors-0.3.0.js`，补齐 11 条 3.0 漂移锚点**（`#12 #13 #14 #18 #35 #54 #55 #60 #62 #72 #74`），并在 `core.js` 接入。实测 `skipped` 15 → 5（剩余为回滚/兼容型）、`applied` 45 → 56、`0 pending`；顺带修掉此前被软结算掩盖的 `#12` 假阳性。
 
 ## English
 
@@ -15,6 +16,7 @@
 - **Metadata cleanup**: version 1.4.4 → 1.5.0; dropped `@deepseek-ai/dsh-client-runtime` from `dsh.client.inject` (absent in 3.0, never required by `client.js`).
 - Added `docs/compat-0.3.0.md`.
 - **Fixed group badges wrongly showing "没对上"** ("No match") in `client.js`: any group that was not fully applied fell back to `unmatched`, so version-soft skips rendered as red failures. The fallback is now `pending → unmatched → applied → skipped`: red only for a real strict anchor miss, grey "跳过" when everything is skipped, green "已应用" when partially applied. Patch kernel, prompt injection, drill console, and the cwd shim are untouched.
+- **Added `lib/extra-anchors-0.3.0.js` with 11 DSH-3.0 anchors** (`#12 #13 #14 #18 #35 #54 #55 #60 #62 #72 #74`) wired into `core.js`. Measured: `skipped` 15 → 5 (remaining are rollback/compat patches), `applied` 45 → 56, `0 pending`; also fixed the previously invisible soft-settled false positive on `#12`.
 
 # 1.3.1
 
