@@ -1288,7 +1288,15 @@ body:not([data-ds-dark-theme]) .dshp-auth-legal{background:var(--dsw-alias-bg-la
 				if (tally.unmatched) notes.push(t("metric.unmatchedShort", { n: tally.unmatched }));
 				if (tally.skipped) notes.push(t("metric.skipShort", { n: tally.skipped }));
 				const expanded = !!open[key];
-				const allDone = tally.applied === tally.total;
+				// 分组徽标按「最坏情况」回落，但绝不能把版本软跳过（skipped）显示成没对上（unmatched）：
+				// 只有 strictFiles 真锚点丢失才算 unmatched；全跳过是 skipped；部分已应用是 applied。
+				const groupValue = tally.pending
+					? "pending"
+					: tally.unmatched
+						? "unmatched"
+						: tally.applied > 0
+							? "applied"
+							: "skipped";
 				return h("div", { key: key, className: "dshp-group" + (expanded ? " is-open" : "") },
 					h("button", {
 						type: "button",
@@ -1300,7 +1308,7 @@ body:not([data-ds-dark-theme]) .dshp-auth-legal{background:var(--dsw-alias-bg-la
 						h("strong", null, t("group." + key)),
 						h("em", null, notes.length ? notes.join(" · ") : ""),
 						h("span", { className: "dshp-count" }, tally.applied + "/" + tally.total),
-						h(Pill, { value: allDone ? "applied" : (tally.pending ? "pending" : "unmatched") }),
+						h(Pill, { value: groupValue }),
 					),
 					expanded ? h("table", { className: "dshp-table" },
 						h("thead", null, h("tr", null,

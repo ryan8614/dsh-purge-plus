@@ -1,9 +1,36 @@
 # 变更记录 / Changelog
 
 对照基线：**1.2.0**（上游最后一代，`dshTarget: 0.2.1-rc.2`）。
-本文件只记 1.3.x / 1.4.x 分支相对 1.2.0 的**新增、优化、修复**，以及会影响到你的行为变化。
+本文件只记 1.3.x–1.5.x 分支相对 1.2.0 的**新增、优化、修复**，以及会影响到你的行为变化。
 
 Baseline: **1.2.0**. Everything below is what this fork adds, improves, or fixes on top of it.
+
+---
+
+## 1.5.0 — 适配 DSH 3.0（0.3.0-rc.1）
+
+DSH 升到 3.0（`0.3.0-rc.1`）后的版本适配：**补丁表原样兼容，无需改锚点**，本轮只做目标版本声明、陈旧元数据清理与 3.0 兼容性验证记录。
+
+### 验证结论
+
+`scripts/compat-check.mjs` 对 3.0 的 `app.asar` 跑全量引擎：**80 个补丁 → 45 applied / 8 already / 12 missing_file / 15 skipped / 0 pending**。
+`missing_file` 与 `skipped` 两个集合和 0.2.1-rc.2 完全一致，说明这一代升级没有再移动任何锚点。
+
+关键运行时 API 逐一核对，全部保留：`ctx.systemPrompt.section / context / variable`、`variable()` 的 `already registered` 撞名语义、
+`interpolate()` 的 `unknown prompt variable` 硬失败、`ctx.tools.register()`、以及 `system-prompt` Config 的
+`includeHarnessIdentity / personaPrefix / personaSuffix`（其中 `includeHarnessIdentity` 3.0 起默认 `false`）。
+Cordis 依赖 `^4.0.1` 由安装树里的 4.2.0 满足；4 个插件行在 3.0 下均 active。
+
+### 变更
+
+- `package.json`：`version` / `dsh.version` 1.4.4 → **1.5.0**；`dshTarget` 0.2.1-rc.2 → **0.3.0-rc.1**。
+- `package.json`：从 `dsh.client.inject` 移除 `@deepseek-ai/dsh-client-runtime`——3.0 里不存在该包，`client.js` 也从未 `require` 它（只 `require` react / react-dom，声明 `inject: ["slots","locale"]`）。
+- 新增 `docs/compat-0.3.0.md`：3.0 适配报告（实测数据、改动明细、自检方法）。
+- **修复分组徽标误报「没对上」**（`client.js` 的 `PatchGroups`）：原来只要分组不是「全部已应用」，徽标就回落到 `unmatched`，于是版本软跳过（skipped）的分组被画成红色「没对上」。现在按序回落到 `pending → unmatched → applied → skipped`：真锚点丢失（strictFiles）才红，全跳过显示灰色「跳过」，部分已应用显示绿色「已应用」。
+
+### 行为变化
+
+- 界面：补丁分组不再把版本软跳过显示成红色「没对上」；补丁内核、提示词注入、演练台、cwd 兼容层均未改动。
 
 ---
 

@@ -1,3 +1,21 @@
+# 1.5.0
+
+## 中文
+
+- 版本 **1.5.0**，`dshTarget` 提到 **0.3.0-rc.1**（DSH 3.0）。补丁表对 3.0 **原样兼容**：`scripts/compat-check.mjs` 对 3.0 的 `app.asar` 跑全量引擎，80 个补丁 → **45 applied / 8 already / 12 missing_file / 15 skipped / 0 pending**，`missing_file` 与 `skipped` 集合和 0.2.1-rc.2 一致，这一代升级没有再移动锚点。
+- 关键运行时 API 逐一核对全部保留：`ctx.systemPrompt.section / context / variable`、`variable()` 的 `already registered` 撞名语义、`interpolate()` 的 `unknown prompt variable` 硬失败、`ctx.tools.register()`、`system-prompt` Config 的 `includeHarnessIdentity / personaPrefix / personaSuffix`（3.0 起 `includeHarnessIdentity` 默认 `false`）。Cordis `^4.0.1` 由安装树 4.2.0 满足，4 个插件行均 active。
+- **元数据清理**：`package.json` 版本 1.4.4 → 1.5.0；`dsh.client.inject` 移除 3.0 里不存在的 `@deepseek-ai/dsh-client-runtime`（`client.js` 从未引用它）。
+- 新增 `docs/compat-0.3.0.md` 适配报告。
+- **修复分组徽标误报「没对上」**（`client.js`）：原来分组只要不是「全部已应用」就回落到 `unmatched`（红色「没对上」），把版本软跳过（skipped）也画成失败。现在按 `pending → unmatched → applied → skipped` 回落：真锚点丢失才红，全跳过灰「跳过」，部分已应用绿「已应用」。补丁内核、提示词注入、演练台、cwd 兼容层均未改动。
+
+## English
+
+- **1.5.0**, `dshTarget` is now **0.3.0-rc.1** (DSH 3.0). The patch table is compatible as-is: `scripts/compat-check.mjs` over 3.0's `app.asar` reports **45 applied / 8 already / 12 missing_file / 15 skipped / 0 pending**, with the same `missing_file` and `skipped` sets as 0.2.1-rc.2 — no anchors moved in this generation.
+- Runtime APIs re-checked and all present: `ctx.systemPrompt.section / context / variable`, the `already registered` collision semantics, `interpolate()`'s `unknown prompt variable` hard failure, `ctx.tools.register()`, and the `system-prompt` Config keys `includeHarnessIdentity / personaPrefix / personaSuffix` (`includeHarnessIdentity` now defaults to `false`). Cordis `^4.0.1` is satisfied by 4.2.0; all four plugin rows are active.
+- **Metadata cleanup**: version 1.4.4 → 1.5.0; dropped `@deepseek-ai/dsh-client-runtime` from `dsh.client.inject` (absent in 3.0, never required by `client.js`).
+- Added `docs/compat-0.3.0.md`.
+- **Fixed group badges wrongly showing "没对上"** ("No match") in `client.js`: any group that was not fully applied fell back to `unmatched`, so version-soft skips rendered as red failures. The fallback is now `pending → unmatched → applied → skipped`: red only for a real strict anchor miss, grey "跳过" when everything is skipped, green "已应用" when partially applied. Patch kernel, prompt injection, drill console, and the cwd shim are untouched.
+
 # 1.3.1
 
 ## 中文
